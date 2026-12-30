@@ -42,7 +42,7 @@ nav button{flex:1;border:0}nav .on{color:var(--ac);font-weight:700}
 <body>
 <div id="app"><div id="warn" hidden></div><div id="top"></div><main id="view"></main></div>
 <nav id="nav"></nav>
-<button id="add" class="p" aria-label="Novo lançamento">+</button>
+<button id="add" class="p" aria-label="Adicionar">+</button>
 <div id="toast" hidden></div>
 <div id="ov" hidden></div>
 <script>
@@ -73,7 +73,7 @@ const ult=new Date(A,M+1,0).getDate(),dif=(A-hoje.getFullYear())*12+M-hoje.getMo
 const tot=v=>f.filter(x=>!!x.c.muda==v).reduce((t,x)=>t+x.v,0),avulso=s-f.reduce((t,x)=>t+(x.pago?x.v:0),0);
 return`<h1>${h<12?'Bom dia':h<18?'Boa tarde':'Boa noite'}, ${esc(D.cfg?.nome||'Jamilly')}</h1><p class="mu">${esc(fr[dia%fr.length])}</p>
 <div class="box" style="background:${TOM[M]}">Livre para gastar<div class="big">${brl(livre)}</div>${livre<0?'<b style="color:#b3261e">Atenção: o saldo está negativo.</b>':dias?`<p class="mu">${brl(Math.floor(livre/dias))} por dia nos ${dias} dias que faltam</p>`:'<p class="mu">Mês encerrado</p>'}<p>Veio do mês anterior: <b>${brl(a)}</b><br>Ainda a pagar: <b>${brl(p)}</b></p>
-<div class="g">${[['Receita',e,'#d6efdc'],['Contas fixas',tot(false),'#fddcb5'],['Contas variáveis',tot(true),'#e9e2f5'],['Outros gastos',avulso,'#f8d5d5'],['Guardado em metas',g,'#fdf0b8'],['Investido',iv,'#dcebf7']].map(x=>`<div style="background:${x[2]}">${x[0]}<b>${brl(x[1])}</b></div>`).join('')}</div></div>
+<div class="g">${[['Receita',e,'#d6efdc'],['Contas fixas',tot(false),'#fddcb5'],['Contas variáveis',tot(true),'#e9e2f5'],['Outros gastos',avulso,'#f8d5d5'],['Guardado em metas',g,'#fdf0b8'],['Investido',iv,'#dcebf7']].filter(x=>x[0]!='Outros gastos'||x[1]).map(x=>`<div style="background:${x[2]}">${x[0]}<b>${brl(x[1])}</b></div>`).join('')}</div></div>
 <div class="box"><h2>Contas por categoria</h2>${f.length?rosca(f.map(x=>({t:'d',c:x.c.c,v:x.v}))):'<p class="mu">Nenhuma conta neste mês.</p>'}</div>
 <div class="box"><h2>Próximas contas</h2>${f.filter(x=>!x.pago).slice(0,5).map(x=>linhaConta(x)).join('')||'<p class="mu">Nenhuma conta a pagar.</p>'}</div>
 <div class="box"><h2>Últimos lançamentos</h2>${l.slice(0,5).map(linha).join('')||'<p class="mu">Nada por aqui ainda.</p>'}</div><button class="lk" data-t="bak">Backup</button>`}
@@ -128,8 +128,8 @@ const FONTES={Simples:'system-ui,sans-serif',Nunito:'Nunito,sans-serif',Poppins:
 function render(){aplica();const anos=new Set([...Array(7)].map((_,i)=>hoje.getFullYear()-3+i).concat(D.tx.map(t=>+t.d.slice(0,4))));
 $('top').innerHTML=`<select id="ano" aria-label="Ano">${[...anos].sort().map(a=>`<option ${a==A?'selected':''}>${a}</option>`).join('')}</select><div id="ms">${MES.map((m,i)=>`<button data-m="${i}" class="${i==M?'on':''}" style="--m:${TOM[i]}">${m}</button>`).join('')}</div>`;
 $('top').hidden=tab=='bak'||tab=='met';
-$('view').innerHTML=tab=='ini'?inicio():tab=='ext'?extrato():tab=='met'?metas():tab=='con'?contas():tab=='rec'?receitas():tab=='inv'?investir():backup();
-$('nav').innerHTML=[['ini','Início'],['rec','Receitas'],['con','Contas'],['met','Metas'],['inv','Investimento'],['ext','Extrato']].map(n=>`<button data-t="${n[0]}" class="${tab==n[0]?'on':''}">${n[1]}</button>`).join('')}
+$('view').innerHTML=tab=='ini'?inicio():tab=='met'?metas():tab=='con'?contas():tab=='rec'?receitas():tab=='inv'?investir():backup();
+$('nav').innerHTML=[['ini','Início'],['rec','Receitas'],['con','Contas'],['met','Metas'],['inv','Investimento']].map(n=>`<button data-t="${n[0]}" class="${tab==n[0]?'on':''}">${n[1]}</button>`).join('')}
 function form(t,tp){const x=t||{t:tp||'d',c:'',v:0,desc:'',d:A==hoje.getFullYear()&&M==hoje.getMonth()?iso(hoje):iso(new Date(A,M,1))};
 $('ov').innerHTML=`<div><h2>${t?'Editar':'Novo'} lançamento</h2><label>Valor<input id="fv" inputmode="decimal" placeholder="0,00" value="${x.v?(x.v/100).toFixed(2).replace('.',','):''}"></label><label>Tipo<select id="ft"><option value="d">Despesa</option><option value="r">Receita</option></select></label><label>Categoria<select id="fc"></select></label><label>Descrição<input id="fd" maxlength="80" value="${esc(x.desc)}"></label><label>Data<input id="fdt" type="date" value="${x.d}"></label><p id="fe" style="color:#b3261e"></p><button class="p" id="ok">Salvar</button><button id="x">Cancelar</button>${t?'<button class="lk" id="del">Excluir</button>':''}</div>`;
 const cats=()=>$('fc').innerHTML=CAT[$('ft').value].map(c=>`<option ${c==x.c?'selected':''}>${c}</option>`).join('');
@@ -146,7 +146,7 @@ if(k.t){tab=k.t;render();scrollTo(0,0)}else if(k.m){M=+k.m;render()}else if(k.f!
 else if(etapa2(k));
 else if(etapa3(k));
 else if(etapa4(k));
-else if(b.id=='add')form();
+else if(b.id=='add'){$('ov').innerHTML='<div><h2>Adicionar</h2><button class="p" data-nr="1">Receita</button><button class="p" data-cn="f">Conta fixa</button><button class="p" data-cn="v">Conta variável</button><button id="x">Cancelar</button></div>';$('ov').hidden=false;$('x').onclick=()=>$('ov').hidden=true}
 else if(b.id=='desf'){undo();save();$('toast').hidden=true;render()}
 else if(b.id=='copiar'){const a=$('exp'),falhou=()=>{a.select();$('m1').textContent='Texto selecionado: copie pelo menu do celular.'};try{navigator.clipboard.writeText(a.value).then(()=>$('m1').textContent='Copiado.',falhou)}catch(e){falhou()}}
 else if(b.id=='rest'){try{novo=JSON.parse($('imp').value);if(!valido(novo))throw 0;$('conf').hidden=false;$('m2').textContent=''}catch(e){$('conf').hidden=true;$('m2').textContent='Texto inválido. Nada foi alterado.'}}
